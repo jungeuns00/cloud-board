@@ -16,6 +16,12 @@
   pre { background: #f6f8fa; border: 1px solid #d8dee4; border-radius: 4px; padding: 8px 10px; font-family: Menlo, monospace; font-size: 8.3pt; line-height: 1.45; white-space: pre-wrap; break-inside: avoid; }
   code { font-family: Menlo, monospace; font-size: 9pt; background: #f0f3f6; padding: 0 3px; border-radius: 3px; }
   .shot { border: 1px dashed #8c959f; color: #6e7781; padding: 22px; text-align: center; margin: 8px 0; break-inside: avoid; }
+  figure { margin: 10px 0 14px; break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; max-height: 118mm; border: 1px solid #d0d7de; border-radius: 4px; }
+  figcaption, .cap { font-size: 9pt; color: #57606a; margin-top: 4px; }
+  .cap { margin: 10px 0 2px; font-weight: bold; break-after: avoid; }
+  .pair { display: flex; gap: 10px; align-items: flex-start; }
+  .pair figure { flex: 1; }
   svg text { font-family: "Apple SD Gothic Neo", sans-serif; }
 </style>
 </head>
@@ -134,7 +140,8 @@ EXPOSE 8080</pre>
   <li>ArgoCD Application이 저장소의 <code>k8s/</code> 경로를 감시하다가 변경을 감지해 자동으로 Sync하고, Deployment가 롤링 업데이트된다.</li>
 </ol>
 <p>ArgoCD에는 <code>automated</code>(prune, selfHeal)를 설정해, 클러스터에서 리소스를 수동으로 바꾸거나 지워도 Git 상태로 되돌아간다.</p>
-<div class="shot">[스크린샷] GitHub Actions 실행 성공 화면 / ArgoCD UI의 cloud-board 애플리케이션 (Synced · Healthy)</div>
+<figure><img src="shots/ci-actions.jpg" alt="그림 2. main 브랜치 push로 실행된 GitHub Actions — build(backend, frontend) 후 deploy"><figcaption>그림 2. main 브랜치 push로 실행된 GitHub Actions — build(backend, frontend) 후 deploy</figcaption></figure>
+<figure><img src="shots/argocd-tree.jpg" alt="그림 3. ArgoCD cloud-board 애플리케이션 — Synced · Healthy, 자동 동기화로 생성된 리소스 트리"><figcaption>그림 3. ArgoCD cloud-board 애플리케이션 — Synced · Healthy, 자동 동기화로 생성된 리소스 트리</figcaption></figure>
 
 <h2>6. 모니터링</h2>
 <ul>
@@ -143,7 +150,8 @@ EXPOSE 8080</pre>
   <li><code>ServiceMonitor</code>로 backend 서비스를 수집 대상에 등록했다 (15초 주기).</li>
   <li>Grafana 대시보드 "Cloud Board"를 ConfigMap으로 등록했다: 실행 중인 Pod 수, 누적 게시글 수, 5xx 오류율, 요청 처리량, 응답 시간 p95, 작성/수정/삭제 추이, Pod 메모리 사용량.</li>
 </ul>
-<div class="shot">[스크린샷] Grafana "Cloud Board" 대시보드 / Prometheus Targets 화면</div>
+<figure><img src="shots/grafana.jpg" alt="그림 4. Grafana "Cloud Board" 대시보드 — 백엔드 Pod 수, 게시글 수, 요청량, 응답 시간, Pod 메모리"><figcaption>그림 4. Grafana "Cloud Board" 대시보드 — 백엔드 Pod 수, 게시글 수, 요청량, 응답 시간, Pod 메모리</figcaption></figure>
+<figure><img src="shots/prometheus-targets.jpg" alt="그림 5. Prometheus Targets — ServiceMonitor로 등록된 backend Pod 2개 수집(UP)"><figcaption>그림 5. Prometheus Targets — ServiceMonitor로 등록된 backend Pod 2개 수집(UP)</figcaption></figure>
 
 <h2>7. 서버리스 함수 (욕설 필터)</h2>
 <ul>
@@ -155,7 +163,9 @@ EXPOSE 8080</pre>
 </ul>
 <pre>gcloud run deploy board-filter --source serverless/gcp --function filter_post \
   --base-image python312 --region asia-northeast3 --allow-unauthenticated --max-instances 1</pre>
-<div class="shot">[스크린샷] Cloud Run board-filter 서비스 화면 / 욕설이 가려져 저장된 게시글 / Cloud Run 로그의 filter: filtered=True</div>
+<figure><img src="shots/cloudrun-service.jpg" alt="그림 6. Google Cloud Run에 배포된 board-filter 함수 (asia-northeast3)"><figcaption>그림 6. Google Cloud Run에 배포된 board-filter 함수 (asia-northeast3)</figcaption></figure>
+<div class="pair"><figure><img src="shots/filter-input.jpg" alt="그림 7. 욕설이 포함된 글 작성"><figcaption>그림 7. 욕설이 포함된 글 작성</figcaption></figure><figure><img src="shots/filter-result.jpg" alt="그림 8. 함수를 거쳐 가려진 채 저장된 글"><figcaption>그림 8. 함수를 거쳐 가려진 채 저장된 글</figcaption></figure></div>
+<figure><img src="shots/cloudrun-logs.jpg" alt="그림 9. Cloud Run 로그 — 백엔드(python-httpx)의 호출과 filter: filtered=True 기록"><figcaption>그림 9. Cloud Run 로그 — 백엔드(python-httpx)의 호출과 filter: filtered=True 기록</figcaption></figure>
 
 <h2>8. 동작 확인</h2>
 <table>
@@ -169,7 +179,37 @@ EXPOSE 8080</pre>
   <tr><td>욕설이 포함된 글 작성</td><td>"바보", "멍청이", "stupid"가 <code>*</code>로 바뀌어 DB에 저장, Cloud Run 로그에 호출 기록</td></tr>
   <tr><td>ArgoCD 자동 배포</td><td>Application 등록 후 board 네임스페이스 리소스 자동 생성</td></tr>
 </table>
-<div class="shot">[스크린샷] 게시판 화면 / <code>kubectl -n board get deploy,pod,svc,pvc</code> / psql 조회 결과</div>
+<figure><img style="max-height:85mm" src="shots/board-list.jpg" alt="그림 10. 게시판 화면 (작성 폼과 게시글 목록)"><figcaption>그림 10. 게시판 화면 (작성 폼과 게시글 목록)</figcaption></figure>
+<p class="cap">k8s 리소스 상태</p>
+<pre>$ kubectl -n board get deploy,pod,svc,pvc
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/backend    2/2     2            2           15d
+deployment.apps/frontend   2/2     2            2           15d
+
+NAME                            READY   STATUS    RESTARTS       AGE
+pod/backend-8485bb6796-8s7nd    1/1     Running   0              62m
+pod/backend-8485bb6796-btscv    1/1     Running   0              62m
+pod/frontend-7f54b9cfdd-5whrd   1/1     Running   3 (3d5h ago)   15d
+pod/frontend-7f54b9cfdd-kmcsx   1/1     Running   3 (3d5h ago)   15d
+pod/postgres-0                  1/1     Running   1 (3d5h ago)   15d
+
+NAME               TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+service/backend    ClusterIP   10.96.130.97    &lt;none&gt;        8000/TCP       15d
+service/frontend   NodePort    10.96.134.143   &lt;none&gt;        80:30080/TCP   15d
+service/postgres   ClusterIP   None            &lt;none&gt;        5432/TCP       15d
+
+NAME                                    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-postgres-0   Bound    pvc-9f004a00-7124-43a3-ba0f-02bc8fd38e21   1Gi        RWO            standard       &lt;unset&gt;                 15d</pre>
+<p class="cap">DB 저장 내용</p>
+<pre>$ kubectl -n board exec postgres-0 -- psql -U board -d board -c &#x27;select id, title, author from posts order by id;&#x27;
+ id |      title       | author 
+----+------------------+--------
+  1 | 첫 글(수정)      | tester
+  3 | 모니터링 테스트  | tester
+  4 | 클라우드네이티브 | 정은수
+ 10 | 너는 **야        | 은수
+ 11 | 테스트           | 정은수
+(5 rows)</pre>
 
 <h2>9. 제한사항</h2>
 <ul>
