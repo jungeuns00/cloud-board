@@ -6,6 +6,15 @@ resources:
 - postgres.yaml
 - backend.yaml
 - frontend.yaml
+# 백엔드 설정. configMapGenerator 는 내용이 바뀌면 ConfigMap 이름(해시)이 바뀌므로
+# FILTER_URL 만 고쳐 push 해도 ArgoCD 반영 시 백엔드 Pod 가 자동으로 재시작된다.
+configMapGenerator:
+  - name: backend-config
+    literals:
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      # 서버리스 욕설 필터 함수 URL (Google Cloud Run). 비워 두면 필터링을 건너뛴다.
+      - FILTER_URL=
 # CI가 push 때마다 아래 newTag 를 커밋 SHA 로 갱신하고, ArgoCD 가 이를 감지해 배포한다.
 images:
 - name: ghcr.io/jungeuns00/cloud-board-backend

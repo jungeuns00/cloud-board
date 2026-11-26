@@ -5,7 +5,7 @@ GitHub Actions + ArgoCD(CI/CD), Prometheus + Grafana(모니터링), AWS Lambda(�
 
 ```
 브라우저 ──▶ frontend (nginx, Deployment x2) ──/api──▶ backend (FastAPI, Deployment x2) ──▶ postgres (StatefulSet + PVC)
-                                                          │  └─▶ AWS Lambda Function URL (욕설 필터, 선택)
+                                                          │  └─▶ Google Cloud Run 함수 (욕설 필터)
                                                           └─ /metrics ◀── Prometheus ──▶ Grafana
 
 git push(main) ─▶ GitHub Actions: 이미지 빌드 → GHCR push → k8s/kustomization.yaml 태그 커밋 ─▶ ArgoCD 자동 Sync
@@ -21,7 +21,8 @@ git push(main) ─▶ GitHub Actions: 이미지 빌드 → GHCR push → k8s/kus
 | `argocd/application.yaml` | ArgoCD Application (k8s/ 경로 자동 동기화) |
 | `.github/workflows/ci.yaml` | main push 시 빌드·푸시·매니페스트 갱신 |
 | `monitoring/` | kube-prometheus-stack values, ServiceMonitor, Grafana 대시보드 |
-| `serverless/` | 욕설 필터 Lambda 함수 |
+| `serverless/` | 욕설 필터 서버리스 함수 (`gcp/`: Cloud Run, `lambda_function.py`: AWS Lambda) |
+| `scripts/demo-up.sh` | 시연 준비 (포트포워딩, 잠자기 방지) |
 
 ## 1. 클러스터
 
@@ -52,12 +53,10 @@ kubectl apply -f monitoring/servicemonitor.yaml -f monitoring/grafana-dashboard.
 kubectl -n monitoring port-forward svc/monitoring-grafana 3000:80
 ```
 
-## 4. 서버리스 (선택)
+## 4. 서버리스 (욕설 필터)
 
-1. AWS Lambda 에 `serverless/lambda_function.py` 를 Python 3.12 런타임으로 생성
-2. Function URL 생성 (Auth type: NONE)
-3. `k8s/backend.yaml` 의 `FILTER_URL` 에 URL 을 넣고 push → ArgoCD 가 반영
-4. `kubectl -n board rollout restart deploy/backend` (ConfigMap 변경 반영)
+Google Cloud Run 함수 `serverless/gcp/` 를 배포하고, URL 을 `k8s/kustomization.yaml` 의 `FILTER_URL` 에 넣어 push 한다.
+자세한 절차와 5분 시연 대본은 [docs/demo.md](docs/demo.md). (`serverless/lambda_function.py` 는 같은 기능의 AWS Lambda 버전)
 
 ## 시연 때 쓸 명령
 
