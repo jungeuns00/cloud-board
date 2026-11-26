@@ -56,6 +56,11 @@ kubectl -n monitoring port-forward svc/monitoring-grafana 3000:80
 ## 4. 서버리스 (욕설 필터)
 
 Google Cloud Run 함수 `serverless/gcp/` 를 배포하고, URL 을 `k8s/kustomization.yaml` 의 `FILTER_URL` 에 넣어 push 한다.
+
+```bash
+gcloud run deploy board-filter --source serverless/gcp --function filter_post \
+  --base-image python312 --region asia-northeast3 --allow-unauthenticated --max-instances 1
+```
 자세한 절차와 5분 시연 대본은 [docs/demo.md](docs/demo.md). (`serverless/lambda_function.py` 는 같은 기능의 AWS Lambda 버전)
 
 ## 시연 때 쓸 명령
