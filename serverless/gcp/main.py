@@ -39,3 +39,7 @@ def filter_post(request):
     result = filter_payload(data)
     print(f"filter: filtered={result['filtered']}")  # Cloud Run 로그에서 호출 확인용
     return result
+
+
+# 콘솔 기본 예제의 진입점 이름. 진입점 칸을 못 바꿔도 동작하도록 같은 함수를 연결해 둔다.
+hello_http = filter_post
