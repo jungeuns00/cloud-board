@@ -14,7 +14,7 @@ configMapGenerator:
       - DB_HOST=postgres
       - DB_PORT=5432
       # 서버리스 욕설 필터 함수 URL (Google Cloud Run). 비워 두면 필터링을 건너뛴다.
-      - FILTER_URL=
+      - FILTER_URL=https://board-filter-432721622670.asia-northeast3.run.app
 # CI가 push 때마다 아래 newTag 를 커밋 SHA 로 갱신하고, ArgoCD 가 이를 감지해 배포한다.
 images:
 - name: ghcr.io/jungeuns00/cloud-board-backend
