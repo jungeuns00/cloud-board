@@ -76,7 +76,7 @@ clear
 
 | 탭 | 주소 | 준비 |
 |---|---|---|
-| ① 보고서 | 터미널에서 `open docs/report.pdf` → 2쪽 | 아키텍처 그림이 보이게 |
+| ① 보고서 | 터미널에서 `open "docs/60201707_정은수 프로젝트 보고서.pdf"` → 2쪽 | 아키텍처 그림이 보이게 |
 | ② 게시판 | http://localhost:8080 | 없음 |
 | ③ GitHub Actions | https://github.com/jungeuns00/cloud-board/actions | GitHub 로그인 상태 확인 |
 | ④ ArgoCD | https://localhost:8443/applications/argocd/cloud-board | 아래 참고 |
@@ -132,6 +132,10 @@ kubectl -n argocd get applications && kubectl -n board get pods
 👉 터미널로 가서 **[명령 1]** 붙여 넣고 Enter → `push 완료` 확인
 
 > CI/CD 확인을 위해 지금 프론트엔드 제목을 바꿔서 push해 두고, 빌드되는 동안 다른 기능부터 보여드리겠습니다.
+
+👉 탭 ④ ArgoCD 로 가서 트리를 10초 정도 보여 준다.
+
+> 지금 배포된 구조입니다. frontend와 backend Deployment가 각각 Pod 2개를 띄우고, postgres는 StatefulSet과 PVC로 데이터를 저장합니다. 마지막에 push한 변경이 이 화면에 어떻게 반영되는지 다시 보여드리겠습니다.
 
 ### ② 게시판 CRUD (0:30–1:30) — 탭 ② 게시판
 
